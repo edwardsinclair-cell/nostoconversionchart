@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nosto ROI Master Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background-color: black; color: #cbd5e1; font-family: sans-serif; }
+        .nosto-pink { color: #ec4899; }
+        .bg-nosto-pink { background-color: #ec4899; }
+        input[type="range"] { accent-color: #ec4899; }
+        .card { background-color: #0f172a; border: 1px solid #1e293b; border-radius: 1rem; }
+        .table-row:hover { background-color: rgba(30, 41, 59, 0.5); }
+        .divider { height: 1px; background: linear-gradient(90deg, transparent, #1e293b, transparent); }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-6">
+            <div class="flex items-center gap-4">
+                <div class="bg-nosto-pink p-3 rounded-xl text-white shadow-lg shadow-pink-600/20">
+                    <i data-lucide="zap" class="fill-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black text-white uppercase tracking-tighter">The Nosto Impact</h1>
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">Strategic ROI Analysis</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-4">
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl min-w-[140px]">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Annual ROI</p>
+                    <p id="roi-display" class="text-3xl font-black nosto-pink">0x</p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl min-w-[180px]">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1 text-pink-500">Net Profit Increase</p>
+                    <p id="net-profit-header" class="text-3xl font-black text-white">$0</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left Side: Interactive Controls -->
+            <div class="lg:col-span-4 space-y-6">
+                <!-- Baseline Metrics -->
+                <div class="card p-6 space-y-5">
+                    <h2 class="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
+                        <i data-lucide="database" size="14" class="text-pink-500"></i> Baseline Metrics
+                    </h2>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase mb-2 text-slate-400">Monthly Traffic</label>
+                        <!-- UPDATED DEFAULT TRAFFIC -->
+                        <input type="number" id="traffic" value="50000" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none focus:border-pink-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase mb-2 text-slate-400">CVR %</label>
+                            <!-- UPDATED DEFAULT CVR -->
+                            <input type="number" id="cvr" step="0.01" value="2" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none focus:border-pink-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase mb-2 text-slate-400">AOV $</label>
+                            <!-- UPDATED DEFAULT AOV -->
+                            <input type="number" id="aov" value="150" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white outline-none focus:border-pink-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase mb-2 text-slate-400 flex justify-between">
+                            <span>Day 1 Uplift %</span>
+                            <span id="start-uplift-val" class="text-pink-500 font-black">2.5%</span>
+                        </label>
+                        <input type="range" id="startUplift" min="0.5" max="5" step="0.1" value="2.5" autocomplete="off" class="w-full cursor-pointer mb-1">
+                        <p class="text-[9px] text-slate-500 italic leading-tight">
+                            Typical improvements from Nosto would be 2% at the start, which increases over time.
+                        </p>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase mb-2 text-slate-400 flex justify-between">
+                            <span>Gross Margin %</span>
+                            <span id="margin-val" class="text-pink-500 font-black">60%</span>
+                        </label>
+                        <input type="range" id="margin" min="1" max="100" value="60" autocomplete="off" class="w-full cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- Investment -->
+                <div class="bg-pink-600 p-6 rounded-2xl shadow-xl shadow-pink-600/10 text-white space-y-4">
+                    <h2 class="text-xs font-black uppercase tracking-widest mb-1 flex items-center gap-2">
+                        <i data-lucide="shield-check" size="14"></i> Investment
+                    </h2>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase mb-2 opacity-80">Annual Platform Cost (AUD)</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2 text-pink-200 font-bold">$</span>
+                            <input type="number" id="cost" value="25765" autocomplete="off" class="w-full bg-pink-700/50 border border-pink-400/30 rounded-lg pl-8 pr-3 py-2 text-white font-bold outline-none">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Performance Roadmap & Timeline -->
+            <div class="lg:col-span-8 space-y-6">
+                <!-- Main Impact Graph -->
+                <div class="card p-8">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+                        <h2 class="text-sm font-black text-white uppercase tracking-tighter">12-Month Revenue Roadmap</h2>
+                        <div class="flex items-center gap-4 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                            <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-slate-700"></div> Baseline</div>
+                            <div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-nosto-pink"></div> Nosto Optimized</div>
+                        </div>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Timeline Table -->
+                <div class="card overflow-hidden">
+                    <div class="p-4 bg-slate-900/50 border-b border-slate-800 flex justify-between items-center">
+                        <h3 class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Optimization Timeline & Net Yield</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead>
+                                <tr class="text-slate-500 border-b border-slate-800 font-bold uppercase">
+                                    <th class="px-6 py-4">Implementation Phase</th>
+                                    <th class="px-6 py-4">Projected Uplift</th>
+                                    <th class="px-6 py-4">Monthly Value</th>
+                                    <th class="px-6 py-4 text-right">Net Monthly Gain</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body" class="text-slate-300">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Breakdown Section -->
+        <div class="mt-12 mb-8">
+            <div class="divider mb-6"></div>
+            <h2 class="text-center text-xl font-black text-white uppercase tracking-[0.2em]">Detailed Breakdown</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
+            <!-- Modular Levers -->
+            <div class="lg:col-span-12 card p-8 bg-slate-900/30 border-slate-800/50">
+                <div class="flex items-center justify-between mb-8">
+                    <h2 class="text-sm font-black text-white uppercase tracking-tighter flex items-center gap-2">
+                        <i data-lucide="layers" size="16" class="text-pink-500"></i> Modular Performance Levers
+                    </h2>
+                    <div class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Year 1 Target: <span id="total-uplift-badge" class="text-pink-500 font-black text-sm">0%</span></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-bold uppercase text-slate-400">Recommendations</span>
+                            <span id="lever-recs-val" class="text-xs font-black text-pink-500">4%</span>
+                        </div>
+                        <input type="range" id="lever-recs" min="0" max="10" step="0.5" value="4" autocomplete="off" class="w-full cursor-pointer">
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-bold uppercase text-slate-400">Category Merch</span>
+                            <span id="lever-merch-val" class="text-xs font-black text-pink-500">3.5%</span>
+                        </div>
+                        <input type="range" id="lever-merch" min="0" max="10" step="0.5" value="3.5" autocomplete="off" class="w-full cursor-pointer">
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-bold uppercase text-slate-400">Personalized Search</span>
+                            <span id="lever-search-val" class="text-xs font-black text-pink-500">2.5%</span>
+                        </div>
+                        <input type="range" id="lever-search" min="0" max="10" step="0.5" value="2.5" autocomplete="off" class="w-full cursor-pointer">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Efficiency Grid -->
+            <div class="lg:col-span-6 card p-6 border-l-4 border-l-pink-600 bg-slate-900/20">
+                <h3 class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-4 flex items-center justify-between">
+                    Marketing Efficiency
+                    <i data-lucide="trending-up" size="14" class="text-pink-500"></i>
+                </h3>
+                <div class="space-y-4">
+                    <p class="text-xs text-slate-300 font-bold leading-relaxed">
+                        Nosto increases site-wide Conversion Rate, making every dollar of your existing marketing spend work harder.
+                    </p>
+                    <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-800">
+                        <p class="text-[10px] text-slate-400 uppercase font-black mb-1">Effective Cost-per-Acquisition</p>
+                        <p class="text-xl font-black text-pink-500">~8-12% Decrease</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 card p-6 border-l-4 border-l-white bg-slate-900/20">
+                <h3 class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-4 flex items-center justify-between">
+                    Weekly Time Reclaimed
+                    <i data-lucide="clock" size="14" class="text-white"></i>
+                </h3>
+                <div class="space-y-4">
+                    <p class="text-xs text-slate-300 font-bold leading-relaxed">
+                        Automating manual merchandising eliminates the need for manual sorting and rule-setting.
+                    </p>
+                    <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-800 flex justify-between items-center">
+                        <div>
+                            <p class="text-[10px] text-slate-400 uppercase font-black mb-1">Weekly Time Saving</p>
+                            <p class="text-3xl font-black text-white">10 Hours</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] text-slate-400 uppercase font-black mb-1">Full-Day Equivalent</p>
+                            <p class="text-xl font-black text-pink-500">1.25 Days</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-16 text-center text-slate-600 text-[10px] max-w-2xl mx-auto space-y-4 pb-12 font-bold uppercase tracking-[0.2em]">
+            <p>© 2024 Nosto Solutions • Benchmarks based on average platform performance</p>
+        </footer>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        let chart;
+
+        const fmt = (val) => new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', maximumFractionDigits: 0 }).format(val);
+
+        function calculate() {
+            // Inputs
+            const traffic = parseFloat(document.getElementById('traffic').value) || 0;
+            const cvr = (parseFloat(document.getElementById('cvr').value) || 0) / 100;
+            const aov = parseFloat(document.getElementById('aov').value) || 0;
+            const margin = (parseFloat(document.getElementById('margin').value) || 0) / 100;
+            const cost = parseFloat(document.getElementById('cost').value) || 0;
+            const startUplift = parseFloat(document.getElementById('startUplift').value) || 0;
+            
+            // Modular Levers (Year 1 Target)
+            const lRecs = parseFloat(document.getElementById('lever-recs').value);
+            const lMerch = parseFloat(document.getElementById('lever-merch').value);
+            const lSearch = parseFloat(document.getElementById('lever-search').value);
+            const targetUplift = lRecs + lMerch + lSearch;
+
+            document.getElementById('lever-recs-val').innerText = lRecs + '%';
+            document.getElementById('lever-merch-val').innerText = lMerch + '%';
+            document.getElementById('lever-search-val').innerText = lSearch + '%';
+            document.getElementById('total-uplift-badge').innerText = targetUplift.toFixed(1) + '%';
+            document.getElementById('margin-val').innerText = Math.round(margin * 100) + '%';
+            document.getElementById('start-uplift-val').innerText = startUplift.toFixed(1) + '%';
+
+            // Calculations
+            const baseMonthlyRev = traffic * cvr * aov;
+            const months = Array.from({length: 12}, (_, i) => i + 1);
+            const dataBaseline = months.map(() => baseMonthlyRev);
+            const dataNosto = months.map(m => {
+                const ramp = startUplift + ((targetUplift - startUplift) * (m - 1) / 11);
+                return baseMonthlyRev * (1 + (ramp / 100));
+            });
+
+            const annualUplift = dataNosto.reduce((a, b) => a + b, 0) - (baseMonthlyRev * 12);
+            const netProfit = (annualUplift * margin) - cost;
+            const roi = cost > 0 ? (netProfit + cost) / cost : 0;
+            
+            document.getElementById('roi-display').innerText = roi.toFixed(1) + 'x';
+            document.getElementById('net-profit-header').innerText = fmt(netProfit);
+
+            updateChart(months, dataBaseline, dataNosto);
+            updateTable(baseMonthlyRev, dataNosto, startUplift, targetUplift, cost/12, margin);
+        }
+
+        function updateChart(labels, baseline, nosto) {
+            if (chart) chart.destroy();
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels.map(m => 'M' + m),
+                    datasets: [
+                        {
+                            label: 'Nosto',
+                            data: nosto,
+                            borderColor: '#ec4899',
+                            backgroundColor: 'rgba(236, 72, 153, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 3,
+                            pointBackgroundColor: '#ec4899',
+                            borderWidth: 3
+                        },
+                        {
+                            label: 'Baseline',
+                            data: baseline,
+                            borderColor: '#334155',
+                            borderDash: [5, 5],
+                            fill: false,
+                            tension: 0,
+                            pointRadius: 0,
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { 
+                            grid: { color: '#1e293b' },
+                            ticks: { color: '#475569', font: { size: 10 }, callback: v => '$' + (v/1000) + 'k' }
+                        },
+                        x: { grid: { display: false }, ticks: { color: '#475569', font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        function updateTable(baseline, nosto, start, target, monthlyCost, margin) {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+            const steps = [0, 2, 5, 11];
+            const labels = ["Pilot Launch", "Pattern Learning", "Module Expansion", "Full Optimization"];
+            steps.forEach((idx, i) => {
+                const ramp = start + ((target - start) * (idx) / 11);
+                const uplift = nosto[idx] - baseline;
+                const netMonthlyGain = (uplift * margin) - monthlyCost;
+                const row = document.createElement('tr');
+                row.className = 'table-row border-b border-slate-800/50 transition-colors';
+                row.innerHTML = `
+                    <td class="px-6 py-4">
+                        <div class="font-black text-white uppercase text-[10px] tracking-tight">${labels[i]}</div>
+                        <div class="text-[9px] text-slate-500 font-bold uppercase tracking-widest">Month ${idx + 1}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="text-pink-500 font-black">+${ramp.toFixed(1)}%</span>
+                    </td>
+                    <td class="px-6 py-4 text-slate-400">+${fmt(uplift)}</td>
+                    <td class="px-6 py-4 text-right font-black text-white">${fmt(netMonthlyGain)}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        const inputs = ['traffic', 'cvr', 'aov', 'cost', 'margin', 'startUplift', 'lever-recs', 'lever-merch', 'lever-search'];
+        inputs.forEach(id => {
+            document.getElementById(id).addEventListener('input', calculate);
+        });
+
+        window.onload = function() {
+            inputs.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = el.getAttribute('value');
+            });
+            calculate();
+        };
+    </script>
+</body>
+</html>
